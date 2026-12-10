@@ -199,6 +199,9 @@ def send_to_feishu(
                 "msg_type": "interactive",
                 "card": {
                     "schema": "2.0",
+                    "header": {
+                        "title": {"tag": "plain_text", "content": "TrendRadar · AI 每日精选"}
+                    },
                     "body": {
                         "elements": [
                             {"tag": "markdown", "content": batch_content}
