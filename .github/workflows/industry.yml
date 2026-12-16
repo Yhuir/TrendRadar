@@ -1,0 +1,57 @@
+name: Get Industry Intelligence
+
+on:
+  schedule:
+    - cron: "30 23 * * *"  # 北京时间每天 07:30
+  workflow_dispatch:
+
+concurrency:
+  group: industry-crawler-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+
+      - name: Run industry crawler
+        env:
+          CONFIG_PATH: config/industry.yaml
+          # 让精选 RSS 按新鲜度入选，避免被新闻 Bot 的词库筛掉。
+          FREQUENCY_WORDS_PATH: /dev/null
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL_INDUSTRY }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          AI_API_BASE: ${{ secrets.AI_API_BASE }}
+          AI_ANALYSIS_ENABLED: ${{ secrets.AI_ANALYSIS_ENABLED }}
+          INDUSTRY_WEB_SEARCH_API_KEY: ${{ secrets.WEB_SEARCH_API_KEY }}
+        run: |
+          if [ -z "$FEISHU_WEBHOOK_URL" ]; then
+            echo "::warning::未配置 FEISHU_WEBHOOK_URL_INDUSTRY，跳过专业资讯抓取和推送。"
+            exit 0
+          fi
+
+          # 搜索须使用独立密钥，避免加载器回退到火山方舟的 AI_API_KEY。
+          if [ -n "$INDUSTRY_WEB_SEARCH_API_KEY" ]; then
+            export WEB_SEARCH_API_KEY="$INDUSTRY_WEB_SEARCH_API_KEY"
+            export WEB_SEARCH_ENABLED=true
+          else
+            export WEB_SEARCH_ENABLED=false
+          fi
+
+          uv run python -m trendradar

@@ -1,0 +1,164 @@
+# 专业资讯飞书 Bot。与新闻 Bot 分开调度、存储和推送。
+app:
+  timezone: "Asia/Shanghai"
+
+schedule:
+  enabled: false  # 运行时点由独立的 GitHub Actions 工作流控制
+
+platforms:
+  enabled: false
+
+rss:
+  enabled: true
+  freshness_filter:
+    enabled: true
+    max_age_days: 3
+  feeds:
+    # 国内中文来源与工业软件上游
+    - id: "energy-radar-cn"
+      name: "Energy Radar 中国能源"
+      url: "https://radar.e2note.com/feed.xml"
+      max_items: 6
+    - id: "pv-magazine-cn"
+      name: "pv magazine 中文"
+      url: "https://www.pv-magazine-china.com/feed/"
+      max_items: 5
+      max_age_days: 7
+    - id: "cnx-software-cn"
+      name: "CNX Software 中文"
+      url: "https://cnx-software.cn/feed/"
+      max_items: 6
+    - id: "emqx-releases"
+      name: "EMQX 工业 MQTT 版本发布"
+      url: "https://github.com/emqx/emqx/releases.atom"
+      max_items: 3
+      max_age_days: 7
+    - id: "leiphone-ai"
+      name: "雷峰网 AI"
+      url: "https://www.leiphone.com/feed/categoryRss/name/ai"
+      max_items: 5
+      max_age_days: 7
+    - id: "qbitai"
+      name: "量子位"
+      url: "https://www.qbitai.com/feed"
+      max_items: 5
+
+    # 海外工控、制造、能源与 AI 工程
+    - id: "automation-world"
+      name: "Automation World"
+      url: "https://www.automationworld.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D"
+      max_items: 6
+    - id: "control-global"
+      name: "Control Global"
+      url: "https://www.controlglobal.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D"
+      max_items: 5
+      max_age_days: 7
+    - id: "instrumentation-tools"
+      name: "Instrumentation Tools"
+      url: "https://instrumentationtools.com/feed/"
+      max_items: 5
+      max_age_days: 7
+    - id: "inductive-automation"
+      name: "Inductive Automation"
+      url: "https://inductiveautomation.com/blog/rss.xml"
+      max_items: 4
+      max_age_days: 7
+    - id: "manufacturing-dive"
+      name: "Manufacturing Dive"
+      url: "https://www.manufacturingdive.com/feeds/news/"
+      max_items: 5
+    - id: "iiot-world"
+      name: "IIoT World"
+      url: "https://www.iiot-world.com/feed/"
+      max_items: 5
+      max_age_days: 7
+    - id: "ess-news"
+      name: "ESS News"
+      url: "https://www.ess-news.com/feed/"
+      max_items: 5
+    - id: "utility-dive"
+      name: "Utility Dive"
+      url: "https://www.utilitydive.com/feeds/news/"
+      max_items: 5
+    - id: "hugging-face"
+      name: "Hugging Face Blog"
+      url: "https://huggingface.co/blog/feed.xml"
+      max_items: 7
+      max_age_days: 7
+
+web_search:
+  enabled: false  # 仅在工作流收到独立的 WEB_SEARCH_API_KEY 时启用
+  provider: "deepseek"
+  queries_file: "industry_queries.txt"  # 文件位于 config/custom/search/
+  fetch_count: 20
+  max_items_per_topic: 6
+  freshness_days: 7
+  dedup_days: 7
+  min_score: 0.5
+  notification_show_snippet: true
+
+report:
+  mode: "current"
+
+filter:
+  # 工作流和本地运行均用 FREQUENCY_WORDS_PATH=/dev/null 启用 RSS 空词库模式。
+  method: "keyword"
+
+display:
+  region_order: ["ai_analysis", "web_search", "rss"]
+  regions:
+    hotlist: false
+    new_items: false
+    standalone: false
+    rss: true
+    web_search: true
+    ai_analysis: true
+
+notification:
+  enabled: true  # 工作流从 FEISHU_WEBHOOK_URL_INDUSTRY 注入专业群地址
+
+storage:
+  backend: "local"
+  formats:
+    sqlite: true
+    txt: false
+    html: false
+  local:
+    data_dir: "output_industry"
+
+# 与现有 Bot 使用同一火山方舟模型，密钥通过 AI_API_KEY 注入。
+ai:
+  model: "openai/deepseek-v4-flash-ga-260731"
+  api_base: "https://ark.cn-beijing.volces.com/api/v3"
+  timeout: 120
+  temperature: 1.0
+  max_tokens: 5000
+  num_retries: 1
+  extra_params:
+    extra_body:
+      thinking: {type: disabled}
+
+ai_analysis:
+  enabled: true
+  language: "Chinese"
+  prompt_file: "industry_analysis_prompt.txt"
+  include_rss: true
+  include_web_search: true
+  include_standalone: false
+  include_rank_timeline: false
+  max_news_for_analysis: 120
+  search_summary_max_chars: 350
+
+ai_translation:
+  enabled: true
+  language: "中文"
+  scope:
+    hotlist: false
+    rss: true
+    web_search: true
+    standalone: false
+
+advanced:
+  rss:
+    request_interval: 1000
+    timeout: 15

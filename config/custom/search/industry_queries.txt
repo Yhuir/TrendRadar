@@ -1,0 +1,58 @@
+# 中外各四个专题。空行分隔主题，同主题的查询分别请求后合并去重。
+[GLOBAL_FILTER]
+震惊
+点击领取
+行业报告免费下载
+-site:baijiahao.baidu.com
+-site:kknews.cc
+-site:read01.com
+
+[SEARCH_TOPICS]
+
+[国内工控与自动化]
+国产 PLC SCADA DCS 控制系统 工程改造 实测
+工业控制 OPC UA 工业以太网 互操作 标准 site:gov.cn
+@6
+~7d
+
+[国内能源管理与电力政策]
+新型储能 综合能源管理 电力市场 虚拟电厂 site:gov.cn
+工业节能 碳排放核算 园区 能源管理 政策 site:gov.cn
+@6
+~7d
+
+[国内工业互联网与智能制造]
+工业互联网 MES 智能工厂 设备接入 质量追溯 案例
+智能制造 数字化转型 试点 工业数据 标准 site:gov.cn
+@5
+~7d
+
+[国内工业大模型工程]
+工业大模型 质检 设备诊断 工业知识库 落地 评估
+开源大模型 私有部署 推理服务 量化 延迟 成本
+@5
+~7d
+
+[海外工控与 OT 安全]
+PLC SCADA DCS control system retrofit industrial Ethernet OPC UA interoperability
+OT security ICS segmentation industrial control asset inventory guidance
+@6
+~7d
+
+[海外储能与电网数字化]
+battery energy storage BESS EMS grid dispatch commissioning performance
+industrial energy efficiency demand response virtual power plant grid rules
+@6
+~7d
+
+[海外制造信息化]
+MES industrial IoT smart manufacturing brownfield case study
+manufacturing execution system ISA-95 edge integration traceability
+@5
+~7d
+
+[海外大模型工程]
+industrial large language model deployment manufacturing evaluation case study
+LLM inference serving quantization RAG evaluation latency throughput cost
+@5
+~7d
